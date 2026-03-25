@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-6 text-gray-800">Dashboard</h1>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+        <h2 class="text-lg font-semibold text-gray-600">Total Loans</h2>
+        <p class="text-3xl font-bold text-gray-800">{{ total_loans }}</p>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+        <h2 class="text-lg font-semibold text-gray-600">Total Outstanding</h2>
+        <p class="text-3xl font-bold text-gray-800">K{{ total_outstanding }}</p>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+        <h2 class="text-lg font-semibold text-gray-600">Total Overdue</h2>
+        <p class="text-3xl font-bold text-red-600">{{ total_overdue }}</p>
+    </div>
+</div>
+
+<!-- Loans Table -->
+<div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Borrower</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Amount</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Balance</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+            {% for loan in loans %}
+            <tr class="{% if loan.computed_status == 'overdue' %}bg-red-50{% endif %}">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">{{ loan.borrower.name }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">K{{ loan.loan_amount }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">K{{ loan.balance }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                        {% if loan.computed_status == 'paid' %}bg-green-100 text-green-800{% endif %}
+                        {% if loan.computed_status == 'active' %}bg-yellow-100 text-yellow-800{% endif %}
+                        {% if loan.computed_status == 'overdue' %}bg-red-100 text-red-800{% endif %}">
+                        {{ loan.computed_status|capfirst }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">{{ loan.date_due }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <a href="{% url 'borrower_detail' loan.borrower.id %}" class="text-blue-600 hover:text-blue-900">View Borrower</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="px-6 py-4 text-center text-gray-500">No loans found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

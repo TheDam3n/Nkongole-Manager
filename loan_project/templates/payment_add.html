@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Add a payment for a Loan: K{{ loan.loan_amount }}</h1>
+
+<!-- Quick Summmary of the loan -->
+<div class="mb-6 space-y-2 text-gray-700">
+    <p><strong>Borrower:</strong> {{ loan.borrower.name }}</p>
+    <p><strong>Current Balance:</strong> K{{ loan.balance }}</p>
+    <p><strong>Status:</strong> {{ loan.computed_status }}</p>
+    <p><strong>Due Date:</strong> {{ loan.date_due }}</p>
+</div>
+
+<!-- Payment Form -->
+<div class="bg-white p-6 rounded-lg shadow-md max-w-lg">
+    <form method="post">
+        <!-- Required: Security Token -->
+        {% csrf_token %}
+        <!-- Render the form fields defined in forms.py -->
+        <div class="space-y-4">
+            {{ form.as_p }}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex gap-4">
+            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg">Add Payment</button>
+            <a href="{% url 'loan_detail' pk=loan.pk %}" class="bg-gray-500 text-white px-4 py-2 rounded-lg">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

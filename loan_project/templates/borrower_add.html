@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Add New Borrower</h1>
+
+<form method="post" class="bg-white shadow p-6 rounded-lg max-w-md">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Save Borrower</button>
+</form>
+{% endblock %}

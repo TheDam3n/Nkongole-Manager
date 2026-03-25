@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">{{ borrower.name }}</h1>
+
+<div class="mb-4">
+    <a href="{% url 'loan_add' borrower.id %}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Add Loan</a>
+</div>
+
+<div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Amount</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Balance</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+            {% for loan in borrower.loans.all %}
+            <tr class="{% if loan.computed_status == 'overdue' %}bg-red-50{% endif %}">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">K{{ loan.loan_amount }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">K{{ loan.balance }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                        {% if loan.computed_status == 'paid' %}bg-green-100 text-green-800{% endif %}
+                        {% if loan.computed_status == 'active' %}bg-yellow-100 text-yellow-800{% endif %}
+                        {% if loan.computed_status == 'overdue' %}bg-red-100 text-red-800{% endif %}">
+                        {{ loan.computed_status|capfirst }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">{{ loan.date_due }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <a href="{% url 'loan_detail' loan.id %}" class="text-blue-600 hover:text-blue-900">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-6 py-4 text-center text-gray-500">No loans found for this borrower.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
